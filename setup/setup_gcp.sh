@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="remarkable-sync-488923"
-REGION="us-central1"
-BUCKET_NAME="remarkable-sync-temp"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "${SCRIPT_DIR}/../.env"
+
+PROJECT_ID="${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .env}"
+REGION="${GCP_REGION:-us-central1}"
+BUCKET_NAME="${TEMP_BUCKET:-remarkable-sync-temp}"
 SERVICE_ACCOUNT="remarkable-sync-sa"
 TOPIC_NAME="remarkable-sync-trigger"
 

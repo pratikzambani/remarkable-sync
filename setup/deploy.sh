@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ID="remarkable-sync-488923"
-REGION="us-central1"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "${SCRIPT_DIR}/../.env"
+
+PROJECT_ID="${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .env}"
+REGION="${GCP_REGION:-us-central1}"
+DRIVE_FOLDER_ID="${DRIVE_FOLDER_ID:?Set DRIVE_FOLDER_ID in .env}"
 FUNCTION_NAME="remarkable-sync"
 TOPIC_NAME="remarkable-sync-trigger"
 SERVICE_ACCOUNT="remarkable-sync-sa@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -23,7 +27,8 @@ gcloud functions deploy "${FUNCTION_NAME}" \
   --memory=512Mi \
   --max-instances=1 \
   --service-account="${SERVICE_ACCOUNT}" \
-  --project="${PROJECT_ID}"
+  --project="${PROJECT_ID}" \
+  --set-env-vars="GCP_PROJECT_ID=${PROJECT_ID},DRIVE_FOLDER_ID=${DRIVE_FOLDER_ID},GCP_REGION=${REGION}"
 
 echo "Cloud Function deployed."
 

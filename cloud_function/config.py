@@ -1,11 +1,12 @@
+import os
 import re
 
-PROJECT_ID = "remarkable-sync-488923"
-SECRET_ID = "remarkable-sync-oauth"
-TEMP_BUCKET = "remarkable-sync-temp"
-REGION = "us-central1"
+PROJECT_ID = os.environ["GCP_PROJECT_ID"]
+SECRET_ID = os.environ.get("SECRET_ID", "remarkable-sync-oauth")
+TEMP_BUCKET = os.environ.get("TEMP_BUCKET", "remarkable-sync-temp")
+REGION = os.environ.get("GCP_REGION", "us-central1")
 
-DRIVE_FOLDER_ID = "11z2YLXtaXZ9z1rNIuzRBl2ytkEpMwIfo"
+DRIVE_FOLDER_ID = os.environ["DRIVE_FOLDER_ID"]
 
 GMAIL_QUERY = 'subject:"Document from my reMarkable" has:attachment filename:pdf'
 GMAIL_LABEL = "reMarkable/Processed"

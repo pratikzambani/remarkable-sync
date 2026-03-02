@@ -2,14 +2,22 @@
 """One-time OAuth setup: opens browser for consent, stores credentials in Secret Manager."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
 from google.cloud import secretmanager
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-PROJECT_ID = "remarkable-sync-488923"
-SECRET_ID = "remarkable-sync-oauth"
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+PROJECT_ID = os.environ.get("GCP_PROJECT_ID")
+SECRET_ID = os.environ.get("SECRET_ID", "remarkable-sync-oauth")
+
+if not PROJECT_ID:
+    print("ERROR: GCP_PROJECT_ID not set. Add it to .env file.")
+    sys.exit(1)
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.modify",

@@ -83,7 +83,7 @@ reMarkable Tablet
 remarkable-sync/
 ├── cloud_function/
 │   ├── main.py              # Entry point, orchestration, OAuth credential loading
-│   ├── config.py            # Constants (project ID, bucket, Drive folder, Gmail query)
+│   ├── config.py            # Constants loaded from environment variables
 │   ├── gmail_handler.py     # Gmail search, attachment extraction, label management
 │   ├── ocr_handler.py       # Vision API async OCR, Cloud Storage temp file management
 │   ├── drive_handler.py     # PDF upload/update, Google Doc creation/replacement
@@ -92,42 +92,61 @@ remarkable-sync/
 │   ├── setup_gcp.sh         # One-time: enable APIs, create bucket/SA/topic
 │   ├── auth_setup.py        # One-time: OAuth consent flow, stores creds in Secret Manager
 │   └── deploy.sh            # Deploy Cloud Function + Cloud Scheduler
+├── .env.example             # Template for environment variables
 └── README.md
 ```
 
 ## Configuration
 
-All constants live in `cloud_function/config.py`:
+Copy `.env.example` to `.env` and fill in your values:
 
-| Constant | Value | Description |
-|----------|-------|-------------|
-| `PROJECT_ID` | `remarkable-sync-488923` | GCP project |
-| `TEMP_BUCKET` | `remarkable-sync-temp` | Temp storage for Vision API (1-day lifecycle) |
-| `DRIVE_FOLDER_ID` | `11z2YLXtaXZ9z1rNIuzRBl2ytkEpMwIfo` | Target Google Drive folder |
-| `GMAIL_QUERY` | `subject:"Document from my reMarkable" ...` | Gmail search filter |
-| `GMAIL_LABEL` | `reMarkable/Processed` | Label applied after successful processing |
-| `SUBJECT_REGEX` | `Document from my reMarkable:\s*(.+)` | Extracts notebook name from subject |
+```bash
+cp .env.example .env
+```
+
+| Variable | Description |
+|----------|-------------|
+| `GCP_PROJECT_ID` | Your GCP project ID |
+| `GCP_REGION` | GCP region (default: `us-central1`) |
+| `DRIVE_FOLDER_ID` | Target Google Drive folder ID |
+| `SECRET_ID` | Secret Manager secret name (default: `remarkable-sync-oauth`) |
+| `TEMP_BUCKET` | Cloud Storage temp bucket name (default: `remarkable-sync-temp`) |
+
+Additional constants in `cloud_function/config.py` (not sensitive):
+
+| Constant | Description |
+|----------|-------------|
+| `GMAIL_QUERY` | Gmail search filter for reMarkable emails |
+| `GMAIL_LABEL` | Label applied after successful processing (`reMarkable/Processed`) |
+| `SUBJECT_REGEX` | Extracts notebook name from email subject |
 
 ## Setup (from scratch)
 
-### 1. GCP Infrastructure
+### 1. Environment
+```bash
+cp .env.example .env
+# Edit .env with your GCP project ID and Drive folder ID
+```
+
+### 2. GCP Infrastructure
 ```bash
 bash setup/setup_gcp.sh
 ```
 Creates the project resources: enables APIs, creates the temp bucket with lifecycle rules, service account with IAM roles, and Pub/Sub topic.
 
-### 2. OAuth Credentials
-1. Go to [Cloud Console → APIs & Services → OAuth consent screen](https://console.cloud.google.com/apis/credentials/consent)
+### 3. OAuth Credentials
+1. Go to Cloud Console → APIs & Services → OAuth consent screen
 2. Create an External consent screen, add scopes `gmail.modify` and `drive.file`, add yourself as a test user
 3. Go to Credentials → Create OAuth client ID → Desktop app → Download JSON
 4. Save as `client_secret.json` in the project root
 5. Run:
 ```bash
+pip3 install python-dotenv google-auth-oauthlib google-cloud-secret-manager
 python3 setup/auth_setup.py
 ```
 This opens a browser for OAuth consent, then stores the refresh token in Secret Manager.
 
-### 3. Deploy
+### 4. Deploy
 ```bash
 bash setup/deploy.sh
 ```
@@ -148,7 +167,7 @@ gcloud functions logs read remarkable-sync --region=us-central1 --limit=20
 **Detailed logs (Cloud Logging):**
 ```bash
 gcloud logging read 'resource.labels.service_name="remarkable-sync"' \
-  --project=remarkable-sync-488923 --limit=20 \
+  --project=$GCP_PROJECT_ID --limit=20 \
   --format="table(timestamp, severity, textPayload)"
 ```
 
