@@ -5,7 +5,7 @@ import logging
 
 from google.cloud import storage, vision
 
-from config import TEMP_BUCKET, VISION_BATCH_SIZE, VISION_TIMEOUT_SECONDS
+from config import TEMP_BUCKET, VISION_BATCH_SIZE, VISION_LANGUAGE_HINTS, VISION_TIMEOUT_SECONDS
 
 logger = logging.getLogger(__name__)
 
@@ -49,10 +49,12 @@ class OCRHandler:
         )
 
         feature = vision.Feature(type_=vision.Feature.Type.DOCUMENT_TEXT_DETECTION)
+        image_context = vision.ImageContext(language_hints=VISION_LANGUAGE_HINTS)
         request = vision.AsyncAnnotateFileRequest(
             features=[feature],
             input_config=input_config,
             output_config=output_config,
+            image_context=image_context,
         )
 
         logger.info("Starting Vision API OCR...")

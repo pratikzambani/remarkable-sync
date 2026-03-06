@@ -14,6 +14,11 @@ SUBJECT_REGEX = re.compile(r"Document from my reMarkable:\s*(.+)")
 
 VISION_BATCH_SIZE = 5
 VISION_TIMEOUT_SECONDS = 600
+VISION_LANGUAGE_HINTS = ["en"]
+
+ANTHROPIC_SECRET_ID = os.environ.get("ANTHROPIC_SECRET_ID", "anthropic-api-key")
+LLM_MODEL = "claude-haiku-4-5-20251001"
+LLM_MAX_TOKENS = 4096
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.modify",

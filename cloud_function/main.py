@@ -12,6 +12,7 @@ from google.oauth2.credentials import Credentials
 from config import PROJECT_ID, SCOPES, SECRET_ID
 from drive_handler import DriveHandler
 from gmail_handler import GmailHandler
+from llm_cleanup import clean_ocr_pages
 from ocr_handler import OCRHandler
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, force=True)
@@ -100,8 +101,12 @@ def process_remarkable_emails(cloud_event):
             # OCR
             ocr.upload_temp_pdf(notebook_name, pdf_bytes)
             pages = ocr.run_ocr()
-            ocr_text = format_ocr_text(pages)
             log(f"OCR complete: {len(pages)} page(s)")
+
+            # LLM post-processing
+            pages = clean_ocr_pages(pages)
+            ocr_text = format_ocr_text(pages)
+            log(f"LLM cleanup complete for {len(pages)} page(s)")
 
             # Upload to Drive
             drive.upload_pdf(notebook_name, pdf_bytes)
